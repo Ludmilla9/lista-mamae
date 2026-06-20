@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#B76E79">
+<title>Lista para Mamãe 🌸</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --rose-gold: #B76E79;
+    --rose-gold-2: #C9957A;
+    --rosa-poudre: #E8C4C4;
+    --rosa-claro: #FAEAE6;
+    --bege: #D9C5B2;
+    --texto: #5C4A4A;
+    --verde: #7BA37B;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(160deg, #FAEAE6 0%, #F4E3DC 100%);
+    color: var(--texto);
+    min-height: 100vh;
+    padding: 0 0 40px;
+  }
+  header {
+    text-align: center;
+    padding: 28px 20px 22px;
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--rose-gold-2) 100%);
+    color: #fff;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 4px 20px rgba(183,110,121,0.25);
+  }
+  header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  header p { font-size: 13px; opacity: 0.92; margin-top: 5px; }
+  .sync {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 12px; font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 5px 14px; border-radius: 20px;
+  }
+  .sync .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .sync.on .dot { background: #C8F0C8; box-shadow: 0 0 8px #C8F0C8; }
+
+  .container { max-width: 540px; margin: 0 auto; padding: 0 16px; }
+
+  .progress-card {
+    background: #fff; border-radius: 20px; padding: 18px 20px;
+    margin-top: 18px; box-shadow: 0 3px 14px rgba(183,110,121,0.12);
+    text-align: center;
+  }
+  .mensagem-mae {
+    background: linear-gradient(135deg, var(--rosa-poudre), var(--rosa-claro));
+    border: 1.5px solid var(--rose-gold);
+    border-radius: 20px; padding: 18px 22px; margin-top: 18px;
+    text-align: center; font-family: Georgia, serif;
+    font-size: 16px; line-height: 1.6; color: var(--rose-gold);
+    box-shadow: 0 3px 14px rgba(183,110,121,0.15);
+  }
+  .progress-card .count { font-size: 15px; color: var(--rose-gold); font-weight: 600; }
+  .bar-bg { background: var(--rosa-poudre); height: 10px; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+  .bar-fill { background: linear-gradient(90deg, var(--rose-gold), var(--rose-gold-2)); height: 100%; width: 0; transition: width 0.4s ease; border-radius: 10px; }
+
+  .add-box {
+    background: #fff; border-radius: 20px; padding: 18px;
+    margin-top: 16px; box-shadow: 0 3px 14px rgba(183,110,121,0.12);
+  }
+  .add-box h2 { font-size: 15px; color: var(--rose-gold); margin-bottom: 12px; font-family: Georgia, serif; }
+  .add-box input {
+    width: 100%; padding: 13px 14px; border: 1.5px solid var(--rosa-poudre);
+    border-radius: 12px; font-size: 15px; color: var(--texto);
+    margin-bottom: 10px; outline: none; background: var(--rosa-claro);
+  }
+  .add-box input:focus { border-color: var(--rose-gold); background: #fff; }
+  .add-box .row { display: flex; gap: 10px; }
+  .add-box .row input { margin-bottom: 0; }
+  .add-box .qtd { flex: 0 0 90px; }
+  .add-box button {
+    width: 100%; margin-top: 10px; padding: 14px;
+    background: linear-gradient(135deg, var(--rose-gold), var(--rose-gold-2));
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 3px 12px rgba(183,110,121,0.3);
+  }
+  .add-box button:active { transform: scale(0.98); }
+
+  .lista { margin-top: 20px; }
+  .lista-titulo { font-size: 14px; color: var(--rose-gold-2); font-weight: 600; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border-radius: 16px; padding: 14px 16px;
+    margin-bottom: 10px; box-shadow: 0 2px 10px rgba(183,110,121,0.10);
+    transition: all 0.25s ease;
+  }
+  .item.comprado { background: #F3F7F3; opacity: 0.75; }
+  .check {
+    flex: 0 0 26px; height: 26px; border-radius: 50%;
+    border: 2.5px solid var(--rosa-poudre); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff; transition: all 0.2s;
+  }
+  .item.comprado .check { background: var(--verde); border-color: var(--verde); }
+  .item-info { flex: 1; min-width: 0; }
+  .item-nome { font-size: 16px; font-weight: 500; }
+  .item.comprado .item-nome { text-decoration: line-through; color: #999; }
+  .item-obs { font-size: 12.5px; color: #A88; margin-top: 2px; }
+  .item-qtd {
+    flex: 0 0 auto; background: var(--rosa-claro); color: var(--rose-gold);
+    font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 10px;
+  }
+  .del { flex: 0 0 auto; background: none; border: none; color: #D8B0B0; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .del:active { color: var(--rose-gold); }
+
+  .vazio { text-align: center; color: #B89; padding: 40px 20px; font-size: 14px; }
+  .vazio .emoji { font-size: 38px; display: block; margin-bottom: 10px; }
+
+  .toggle-admin {
+    text-align: center; margin: 22px 0 0; font-size: 12px; color: #C0A0A0;
+    cursor: pointer; text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🌸 Lista para Mamãe</h1>
+    <p>Coisinhas pra trazer do Brasil 🇧🇷✈️</p>
+    <div class="sync" id="sync"><span class="dot"></span><span id="sync-txt">Conectando...</span></div>
+  </header>
+
+  <div class="container">
+    <div class="mensagem-mae" id="mensagemMae" style="display:none;">
+      💝 Muito obrigada, mãezinha, por tudo.<br>A senhora é a melhor! 💕
+    </div>
+
+    <div class="progress-card">
+      <div class="count" id="count">0 de 0 comprados</div>
+      <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+    </div>
+
+    <div class="add-box" id="addBox">
+      <h2>✍️ Adicionar item</h2>
+      <input type="text" id="nome" placeholder="O que comprar? (ex: Café, Sandália...)">
+      <div class="row">
+        <input type="text" id="qtd" class="qtd" placeholder="Qtd">
+        <input type="text" id="obs" placeholder="Obs (marca, tamanho...)">
+      </div>
+      <button onclick="addItem()">+ Adicionar à lista</button>
+    </div>
+
+    <div class="lista">
+      <div class="lista-titulo">📝 A comprar</div>
+      <div id="lista-pendentes"></div>
+      <div class="lista-titulo" id="titulo-comprados" style="display:none; margin-top:20px;">✅ Já comprado</div>
+      <div id="lista-comprados"></div>
+    </div>
+
+    <div class="toggle-admin" id="adminToggle" style="display:none;">Modo edição</div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getDatabase, ref, push, set, remove, onValue, update } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1mu2Nfcx5d6x--tlyguFZn7UuZC2Mjs",
+    authDomain: "lista-compras-ludmilla.firebaseapp.com",
+    databaseURL: "https://lista-compras-ludmilla-default-rtdb.firebaseio.com",
+    projectId: "lista-compras-ludmilla",
+    storageBucket: "lista-compras-ludmilla.firebasestorage.app",
+    messagingSenderId: "607047869506",
+    appId: "1:607047869506:web:4f40c96b5d9713bbd1f9db"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const listaRef = ref(db, 'listaMae');
+
+  let itens = {};
+  // Se o link terminar com #admin, é a Ludmilla (pode editar). Senão, é a mamãe (só tica).
+  const isAdmin = window.location.hash === '#admin';
+
+  const sync = document.getElementById('sync');
+  const syncTxt = document.getElementById('sync-txt');
+
+  onValue(listaRef, (snapshot) => {
+    itens = snapshot.val() || {};
+    sync.classList.add('on');
+    syncTxt.textContent = 'Sincronizado';
+    render();
+  }, (err) => {
+    syncTxt.textContent = 'Sem conexão';
+  });
+
+  window.addItem = function() {
+    const nome = document.getElementById('nome').value.trim();
+    const qtd = document.getElementById('qtd').value.trim();
+    const obs = document.getElementById('obs').value.trim();
+    if (!nome) { document.getElementById('nome').focus(); return; }
+    const novo = push(listaRef);
+    set(novo, { nome, qtd, obs, comprado: false, criado: Date.now() });
+    document.getElementById('nome').value = '';
+    document.getElementById('qtd').value = '';
+    document.getElementById('obs').value = '';
+    document.getElementById('nome').focus();
+  };
+
+  window.toggleComprado = function(id) {
+    update(ref(db, 'listaMae/' + id), { comprado: !itens[id].comprado });
+  };
+
+  window.delItem = function(id) {
+    if (confirm('Apagar "' + itens[id].nome + '" da lista?')) {
+      remove(ref(db, 'listaMae/' + id));
+    }
+  };
+
+  // Mostra ou esconde a parte de edição conforme quem abriu o link
+  if (!isAdmin) {
+    document.getElementById('addBox').style.display = 'none';
+    document.getElementById('mensagemMae').style.display = 'block';
+  }
+  document.getElementById('adminToggle').style.display = 'none';
+
+  function render() {
+    const ids = Object.keys(itens).sort((a,b) => (itens[a].criado||0) - (itens[b].criado||0));
+    const pendentes = ids.filter(id => !itens[id].comprado);
+    const comprados = ids.filter(id => itens[id].comprado);
+
+    document.getElementById('count').textContent = comprados.length + ' de ' + ids.length + ' comprados';
+    document.getElementById('bar').style.width = ids.length ? (comprados.length/ids.length*100) + '%' : '0%';
+
+    const elP = document.getElementById('lista-pendentes');
+    const elC = document.getElementById('lista-comprados');
+
+    if (ids.length === 0) {
+      elP.innerHTML = '<div class="vazio"><span class="emoji">🛍️</span>A lista está vazia.<br>Adicione o primeiro item!</div>';
+      elC.innerHTML = '';
+      document.getElementById('titulo-comprados').style.display = 'none';
+      return;
+    }
+
+    elP.innerHTML = pendentes.map(id => itemHTML(id)).join('') ||
+      '<div class="vazio" style="padding:20px;"><span class="emoji">🎉</span>Tudo comprado!</div>';
+    elC.innerHTML = comprados.map(id => itemHTML(id)).join('');
+    document.getElementById('titulo-comprados').style.display = comprados.length ? 'block' : 'none';
+  }
+
+  function itemHTML(id) {
+    const it = itens[id];
+    const obs = it.obs ? '<div class="item-obs">' + esc(it.obs) + '</div>' : '';
+    const qtd = it.qtd ? '<div class="item-qtd">' + esc(it.qtd) + '</div>' : '';
+    const del = isAdmin ? '<button class="del" onclick="delItem(\'' + id + '\')">🗑️</button>' : '';
+    return '<div class="item ' + (it.comprado?'comprado':'') + '">' +
+      '<div class="check" onclick="toggleComprado(\'' + id + '\')">' + (it.comprado?'✓':'') + '</div>' +
+      '<div class="item-info"><div class="item-nome">' + esc(it.nome) + '</div>' + obs + '</div>' +
+      qtd + del + '</div>';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  document.getElementById('nome').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('qtd').focus(); });
+  document.getElementById('obs').addEventListener('keypress', e => { if (e.key === 'Enter') window.addItem(); });
+</script>
+</body>
+</html>
