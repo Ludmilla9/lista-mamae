@@ -117,6 +117,14 @@
   .del { flex: 0 0 auto; background: none; border: none; color: #D8B0B0; font-size: 20px; cursor: pointer; padding: 4px 8px; }
   .del:active { color: var(--rose-gold); }
 
+  .alca {
+    flex: 0 0 auto; color: #D8B0B0; font-size: 20px; cursor: grab;
+    padding: 4px 2px 4px 0; touch-action: none; user-select: none;
+  }
+  .alca:active { cursor: grabbing; color: var(--rose-gold); }
+  .item.arrastando { opacity: 0.6; box-shadow: 0 6px 18px rgba(183,110,121,0.3); }
+  .item.fantasma { opacity: 0.3; background: var(--rosa-claro); }
+
   .vazio { text-align: center; color: #B89; padding: 40px 20px; font-size: 14px; }
   .vazio .emoji { font-size: 38px; display: block; margin-bottom: 10px; }
 
@@ -163,6 +171,7 @@
     <div class="toggle-admin" id="adminToggle" style="display:none;">Modo edição</div>
   </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
   import { getDatabase, ref, push, set, remove, onValue, update } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
@@ -202,8 +211,11 @@
     const qtd = document.getElementById('qtd').value.trim();
     const obs = document.getElementById('obs').value.trim();
     if (!nome) { document.getElementById('nome').focus(); return; }
+    // Coloca o novo item no fim da lista (maior ordem + 1)
+    const ordens = Object.values(itens).map(i => i.ordem || 0);
+    const novaOrdem = ordens.length ? Math.max(...ordens) + 1 : 1;
     const novo = push(listaRef);
-    set(novo, { nome, qtd, obs, comprado: false, criado: Date.now() });
+    set(novo, { nome, qtd, obs, comprado: false, criado: Date.now(), ordem: novaOrdem });
     document.getElementById('nome').value = '';
     document.getElementById('qtd').value = '';
     document.getElementById('obs').value = '';
@@ -228,7 +240,11 @@
   document.getElementById('adminToggle').style.display = 'none';
 
   function render() {
-    const ids = Object.keys(itens).sort((a,b) => (itens[a].criado||0) - (itens[b].criado||0));
+    const ids = Object.keys(itens).sort((a,b) => {
+      const oa = itens[a].ordem != null ? itens[a].ordem : (itens[a].criado||0);
+      const ob = itens[b].ordem != null ? itens[b].ordem : (itens[b].criado||0);
+      return oa - ob;
+    });
     const pendentes = ids.filter(id => !itens[id].comprado);
     const comprados = ids.filter(id => itens[id].comprado);
 
@@ -249,6 +265,31 @@
       '<div class="vazio" style="padding:20px;"><span class="emoji">🎉</span>Tudo comprado!</div>';
     elC.innerHTML = comprados.map(id => itemHTML(id)).join('');
     document.getElementById('titulo-comprados').style.display = comprados.length ? 'block' : 'none';
+
+    if (isAdmin) ativarArrastar();
+  }
+
+  let sortableAtivo = null;
+  function ativarArrastar() {
+    const elP = document.getElementById('lista-pendentes');
+    // Evita criar duas vezes
+    if (sortableAtivo) { sortableAtivo.destroy(); sortableAtivo = null; }
+    if (!elP.querySelector('.item')) return;
+    sortableAtivo = Sortable.create(elP, {
+      handle: '.alca',
+      animation: 180,
+      delay: 80,
+      delayOnTouchOnly: true,
+      ghostClass: 'fantasma',
+      chosenClass: 'arrastando',
+      onEnd: function() {
+        // Lê a nova ordem na tela e salva no Firebase
+        const novosIds = Array.from(elP.querySelectorAll('.item')).map(el => el.getAttribute('data-id'));
+        const updates = {};
+        novosIds.forEach((id, i) => { updates[id + '/ordem'] = i + 1; });
+        update(listaRef, updates);
+      }
+    });
   }
 
   function itemHTML(id) {
@@ -256,10 +297,11 @@
     const obs = it.obs ? '<div class="item-obs">' + esc(it.obs) + '</div>' : '';
     const qtd = it.qtd ? '<div class="item-qtd">' + esc(it.qtd) + '</div>' : '';
     const del = isAdmin ? '<button class="del" onclick="delItem(\'' + id + '\')">🗑️</button>' : '';
-    return '<div class="item ' + (it.comprado?'comprado':'') + '">' +
+    const alca = isAdmin ? '<div class="alca">⠿</div>' : '';
+    return '<div class="item ' + (it.comprado?'comprado':'') + '" data-id="' + id + '">' +
       '<div class="check" onclick="toggleComprado(\'' + id + '\')">' + (it.comprado?'✓':'') + '</div>' +
       '<div class="item-info"><div class="item-nome">' + esc(it.nome) + '</div>' + obs + '</div>' +
-      qtd + del + '</div>';
+      qtd + del + alca + '</div>';
   }
 
   function esc(s) {
