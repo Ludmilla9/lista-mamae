@@ -232,6 +232,18 @@
     }
   };
 
+  window.editItem = function(id) {
+    const it = itens[id];
+    const nome = prompt('Nome do item:', it.nome);
+    if (nome === null) return; // cancelou
+    if (!nome.trim()) { alert('O nome não pode ficar vazio.'); return; }
+    const qtd = prompt('Quantidade (deixe vazio se não quiser):', it.qtd || '');
+    if (qtd === null) return;
+    const obs = prompt('Observação (marca, tamanho... deixe vazio se não quiser):', it.obs || '');
+    if (obs === null) return;
+    update(ref(db, 'listaMae/' + id), { nome: nome.trim(), qtd: qtd.trim(), obs: obs.trim() });
+  };
+
   // Mostra ou esconde a parte de edição conforme quem abriu o link
   if (!isAdmin) {
     document.getElementById('addBox').style.display = 'none';
@@ -297,11 +309,12 @@
     const obs = it.obs ? '<div class="item-obs">' + esc(it.obs) + '</div>' : '';
     const qtd = it.qtd ? '<div class="item-qtd">' + esc(it.qtd) + '</div>' : '';
     const del = isAdmin ? '<button class="del" onclick="delItem(\'' + id + '\')">🗑️</button>' : '';
+    const edit = isAdmin ? '<button class="del" onclick="editItem(\'' + id + '\')">✏️</button>' : '';
     const alca = isAdmin ? '<div class="alca">⠿</div>' : '';
     return '<div class="item ' + (it.comprado?'comprado':'') + '" data-id="' + id + '">' +
       '<div class="check" onclick="toggleComprado(\'' + id + '\')">' + (it.comprado?'✓':'') + '</div>' +
       '<div class="item-info"><div class="item-nome">' + esc(it.nome) + '</div>' + obs + '</div>' +
-      qtd + del + alca + '</div>';
+      qtd + edit + del + alca + '</div>';
   }
 
   function esc(s) {
